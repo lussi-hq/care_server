@@ -15,6 +15,16 @@ Traefik routes the same domain to:
 
 MinIO prefixes are not rewritten, so presigned S3 URLs remain valid.
 
+## References and related projects
+
+- [CARE backend](https://github.com/ohcnetwork/care): the Django API, database models, authentication, background jobs, and clinical domain logic used by this deployment.
+- [CARE frontend](https://github.com/ohcnetwork/care_fe): the Vite/React user interface built by `scripts/build-images.sh` and served by the frontend container.
+- [CARE Desktop](https://github.com/ohcnetwork/care_desktop): the desktop and CLI distribution for running the CARE stack on a local computer or clinic network. It is an alternative distribution to this VPS-oriented deployment, not a runtime dependency of `care_server`.
+- [Open Healthcare Network](https://ohc.network): the organization and public-health technology initiative behind CARE.
+- [Open Healthcare Network GitHub](https://github.com/ohcnetwork): source repositories, issue trackers, releases, and related projects.
+
+This repository, `care_server`, provides the standalone VPS packaging around CARE: Docker Compose, Traefik routing, PostgreSQL, Redis, MinIO, backups, local HTTP development, and the remote French translation endpoint. The versions of the backend and frontend are selected independently through `CARE_BE_REF` and `CARE_FE_REF` in the local environment files. When troubleshooting application behavior, check the corresponding upstream CARE repository and ref before changing the deployment layer.
+
 ## Prerequisites
 
 ### Host operating system
