@@ -6,7 +6,7 @@ FRONTEND_ENV_FILE ?= $(ROOT_DIR)/frontend.env.local
 COMPOSE = set -a; . $(BACKEND_ENV_FILE); . $(FRONTEND_ENV_FILE); set +a; docker compose --project-directory $(ROOT_DIR) -f $(ROOT_DIR)/docker-compose.yml
 LOCAL_COMPOSE = set -a; . $(BACKEND_ENV_FILE); . $(FRONTEND_ENV_FILE); set +a; docker compose --project-directory $(ROOT_DIR) -f $(ROOT_DIR)/docker-compose.yml -f $(ROOT_DIR)/docker-compose.local.yml
 
-.PHONY: help init ensure-secret config build local-build local up-local start down restart ps status logs logs-backend shell migrate superuser backup-now
+.PHONY: help init ensure-secret config build local-build local up-local start down restart ps status logs logs-backend shell migrate load-fixtures superuser backup-now
 
 help: ## Show available commands
 	@awk 'BEGIN {FS = ":.*##"} /^[a-zA-Z0-9_.-]+:.*##/ {printf "\033[36m%-16s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -66,6 +66,9 @@ shell: ## Open a shell in the backend
 
 migrate: ## Run Django migrations
 	$(COMPOSE) exec backend python manage.py migrate
+
+load-fixtures: ## Load CARE development fixtures
+	$(COMPOSE) exec -e DJANGO_DEBUG=True -e DJANGO_ALLOWED_HOSTS='["testserver","localhost","127.0.0.1"]' backend python manage.py load_fixtures
 
 superuser: ## Create a Django administrator account
 	$(COMPOSE) exec backend python manage.py createsuperuser

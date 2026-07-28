@@ -71,12 +71,17 @@ clone_or_update "$CARE_BE_REPO" "$BACKEND_DIR" "$CARE_BE_REF"
 echo "Updating CARE frontend at $CARE_FE_REF"
 clone_or_update "$CARE_FE_REPO" "$FRONTEND_DIR" "$CARE_FE_REF"
 
+backend_dockerfile="$BACKEND_DIR/docker/prod.Dockerfile"
+if ! grep -q 'RUN pip install Faker==38.2.0' "$backend_dockerfile"; then
+  sed -i '/RUN pipenv install --deploy --categories "packages"/a RUN pip install Faker==38.2.0' "$backend_dockerfile"
+fi
+
 printf 'REACT_CARE_API_URL=%s\n' "${CARE_SERVER_PUBLIC_URL:-${REACT_CARE_API_URL:-$PUBLIC_URL}}" > "$FRONTEND_DIR/.env.local"
 printf 'REACT_CUSTOM_REMOTE_I18N_URL=%s\n' "${CARE_SERVER_PUBLIC_URL:-${REACT_CUSTOM_REMOTE_I18N_URL:-$PUBLIC_URL}}" >> "$FRONTEND_DIR/.env.local"
 
 echo "Building $BACKEND_IMAGE"
 docker build \
-  --file "$BACKEND_DIR/docker/prod.Dockerfile" \
+  --file "$backend_dockerfile" \
   --tag "$BACKEND_IMAGE" \
   "$BACKEND_DIR"
 

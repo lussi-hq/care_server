@@ -27,7 +27,7 @@ services:
 
   backend:
     environment:
-      DJANGO_ALLOWED_HOSTS: '["${CARE_LOCAL_DOMAIN:-care.local}"]'
+      DJANGO_ALLOWED_HOSTS: '["${CARE_LOCAL_DOMAIN:-care.local}","localhost","127.0.0.1"]'
       DJANGO_SECURE_SSL_REDIRECT: "False"
       CSRF_TRUSTED_ORIGINS: '["${CARE_LOCAL_PUBLIC_URL:-http://care.local}"]'
       BUCKET_EXTERNAL_ENDPOINT: ${CARE_LOCAL_PUBLIC_URL:-http://care.local}
