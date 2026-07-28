@@ -1,0 +1,89 @@
+#!/bin/sh
+set -eu
+
+ROOT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+BACKEND_ENV_FILE=${BACKEND_ENV_FILE:-"$ROOT_DIR/backend.env.local"}
+FRONTEND_ENV_FILE=${FRONTEND_ENV_FILE:-"$ROOT_DIR/frontend.env.local"}
+
+case "$BACKEND_ENV_FILE" in
+  /*) ;;
+  *) BACKEND_ENV_FILE="$ROOT_DIR/$BACKEND_ENV_FILE" ;;
+esac
+
+case "$FRONTEND_ENV_FILE" in
+  /*) ;;
+  *) FRONTEND_ENV_FILE="$ROOT_DIR/$FRONTEND_ENV_FILE" ;;
+esac
+
+for env_file in "$BACKEND_ENV_FILE" "$FRONTEND_ENV_FILE"; do
+  if [ ! -f "$env_file" ]; then
+    echo "Missing $env_file. Run 'make init' and set real values." >&2
+    exit 1
+  fi
+done
+
+set -a
+. "$BACKEND_ENV_FILE"
+. "$FRONTEND_ENV_FILE"
+set +a
+
+DOMAIN=${CARE_SERVER_DOMAIN:-${DOMAIN:?DOMAIN is required}}
+
+: "${DOMAIN:?DOMAIN is required}"
+: "${CARE_BE_REPO:?CARE_BE_REPO is required}"
+: "${CARE_FE_REPO:?CARE_FE_REPO is required}"
+: "${CARE_BE_REF:?CARE_BE_REF is required}"
+: "${CARE_FE_REF:?CARE_FE_REF is required}"
+
+case "$DOMAIN" in
+  http://*|https://*|*/*)
+    echo "DOMAIN must contain only a hostname, without scheme or path." >&2
+    exit 1
+    ;;
+esac
+
+SOURCE_DIR=${CARE_SOURCE_DIR:-"$ROOT_DIR/sources"}
+BACKEND_DIR="$SOURCE_DIR/care"
+FRONTEND_DIR="$SOURCE_DIR/care_fe"
+BACKEND_IMAGE=${BACKEND_IMAGE:-care-server-backend:local}
+FRONTEND_IMAGE=${FRONTEND_IMAGE:-care-server-frontend:local}
+PUBLIC_URL=${CARE_SERVER_PUBLIC_URL:-"https://$DOMAIN"}
+
+clone_or_update() {
+  repo=$1
+  directory=$2
+  ref=$3
+
+  if [ -d "$directory/.git" ]; then
+    git -C "$directory" fetch --tags --prune origin
+  else
+    mkdir -p "$(dirname "$directory")"
+    git clone "$repo" "$directory"
+  fi
+
+  git -C "$directory" fetch origin "$ref" || true
+  git -C "$directory" checkout --force "$ref"
+  git -C "$directory" reset --hard "origin/$ref" 2>/dev/null || true
+}
+
+echo "Updating CARE backend at $CARE_BE_REF"
+clone_or_update "$CARE_BE_REPO" "$BACKEND_DIR" "$CARE_BE_REF"
+echo "Updating CARE frontend at $CARE_FE_REF"
+clone_or_update "$CARE_FE_REPO" "$FRONTEND_DIR" "$CARE_FE_REF"
+
+printf 'REACT_CARE_API_URL=%s\n' "${CARE_SERVER_PUBLIC_URL:-${REACT_CARE_API_URL:-$PUBLIC_URL}}" > "$FRONTEND_DIR/.env.local"
+printf 'REACT_CUSTOM_REMOTE_I18N_URL=%s\n' "${CARE_SERVER_PUBLIC_URL:-${REACT_CUSTOM_REMOTE_I18N_URL:-$PUBLIC_URL}}" >> "$FRONTEND_DIR/.env.local"
+
+echo "Building $BACKEND_IMAGE"
+docker build \
+  --file "$BACKEND_DIR/docker/prod.Dockerfile" \
+  --tag "$BACKEND_IMAGE" \
+  "$BACKEND_DIR"
+
+echo "Building $FRONTEND_IMAGE"
+docker build \
+  --file "$FRONTEND_DIR/Dockerfile" \
+  --tag "$FRONTEND_IMAGE" \
+  "$FRONTEND_DIR"
+
+echo "Images built successfully."
