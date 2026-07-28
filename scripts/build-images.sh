@@ -71,13 +71,25 @@ clone_or_update "$CARE_BE_REPO" "$BACKEND_DIR" "$CARE_BE_REF"
 echo "Updating CARE frontend at $CARE_FE_REF"
 clone_or_update "$CARE_FE_REPO" "$FRONTEND_DIR" "$CARE_FE_REF"
 
+frontend_i18n_file="$FRONTEND_DIR/src/i18n.ts"
+if ! grep -q '  fr: "Français",' "$frontend_i18n_file"; then
+  sed -i '/^export const LANGUAGES = {$/a\  fr: "Français",' "$frontend_i18n_file"
+fi
+
+frontend_config_file="$FRONTEND_DIR/care.config.ts"
+if ! grep -q 'env.REACT_DEFAULT_COUNTRY || "IN").toUpperCase()' "$frontend_config_file"; then
+  sed -i 's/(env.REACT_DEFAULT_COUNTRY || "IN") as CountryCode/(env.REACT_DEFAULT_COUNTRY || "IN").toUpperCase() as CountryCode/' "$frontend_config_file"
+fi
+
 backend_dockerfile="$BACKEND_DIR/docker/prod.Dockerfile"
 if ! grep -q 'RUN pip install Faker==38.2.0' "$backend_dockerfile"; then
   sed -i '/RUN pipenv install --deploy --categories "packages"/a RUN pip install Faker==38.2.0' "$backend_dockerfile"
 fi
 
-printf 'REACT_CARE_API_URL=%s\n' "${CARE_SERVER_PUBLIC_URL:-${REACT_CARE_API_URL:-$PUBLIC_URL}}" > "$FRONTEND_DIR/.env.local"
-printf 'REACT_CUSTOM_REMOTE_I18N_URL=%s\n' "${CARE_SERVER_PUBLIC_URL:-${REACT_CUSTOM_REMOTE_I18N_URL:-$PUBLIC_URL}}" >> "$FRONTEND_DIR/.env.local"
+frontend_env_file="$FRONTEND_DIR/.env.local"
+awk '!/^(REACT_CARE_API_URL|REACT_CUSTOM_REMOTE_I18N_URL)=/' "$FRONTEND_ENV_FILE" > "$frontend_env_file"
+printf 'REACT_CARE_API_URL=%s\n' "${CARE_SERVER_PUBLIC_URL:-${REACT_CARE_API_URL:-$PUBLIC_URL}}" >> "$frontend_env_file"
+printf 'REACT_CUSTOM_REMOTE_I18N_URL=%s\n' "${CARE_SERVER_PUBLIC_URL:-${REACT_CUSTOM_REMOTE_I18N_URL:-$PUBLIC_URL}}" >> "$frontend_env_file"
 
 echo "Building $BACKEND_IMAGE"
 docker build \
