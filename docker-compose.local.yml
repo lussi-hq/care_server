@@ -1,0 +1,58 @@
+services:
+  traefik:
+    command:
+      - --api.dashboard=false
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --providers.docker.network=care-server
+      - --entrypoints.web.address=:80
+      - --log.level=${TRAEFIK_LOG_LEVEL:-INFO}
+      - --accesslog=true
+    ports:
+      - "80:80"
+      - !reset []
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - !reset []
+
+  minio:
+    labels: !override
+      - traefik.enable=true
+      - traefik.docker.network=care-server
+      - traefik.http.routers.care-files.rule=Host(`${CARE_LOCAL_DOMAIN:-care.local}`) && (PathPrefix(`/patient-bucket`) || PathPrefix(`/facility-bucket`))
+      - traefik.http.routers.care-files.entrypoints=web
+      - traefik.http.routers.care-files.priority=90
+      - traefik.http.routers.care-files.service=minio-files
+      - traefik.http.services.minio-files.loadbalancer.server.port=9000
+
+  backend:
+    environment:
+      DJANGO_ALLOWED_HOSTS: '["${CARE_LOCAL_DOMAIN:-care.local}"]'
+      DJANGO_SECURE_SSL_REDIRECT: "False"
+      CSRF_TRUSTED_ORIGINS: '["${CARE_LOCAL_PUBLIC_URL:-http://care.local}"]'
+      BUCKET_EXTERNAL_ENDPOINT: ${CARE_LOCAL_PUBLIC_URL:-http://care.local}
+    labels: !override
+      - traefik.enable=true
+      - traefik.docker.network=care-server
+      - traefik.http.routers.care-backend.rule=Host(`${CARE_LOCAL_DOMAIN:-care.local}`) && (PathPrefix(`/api`) || PathPrefix(`/static`) || PathPrefix(`/ping`) || PathPrefix(`/health`) || PathPrefix(`/admin`))
+      - traefik.http.routers.care-backend.entrypoints=web
+      - traefik.http.routers.care-backend.priority=100
+      - traefik.http.services.care-backend.loadbalancer.server.port=9000
+
+  frontend:
+    labels: !override
+      - traefik.enable=true
+      - traefik.docker.network=care-server
+      - traefik.http.routers.care-frontend.rule=Host(`${CARE_LOCAL_DOMAIN:-care.local}`)
+      - traefik.http.routers.care-frontend.entrypoints=web
+      - traefik.http.routers.care-frontend.priority=1
+      - traefik.http.services.care-frontend.loadbalancer.server.port=80
+
+  nginx:
+    labels: !override
+      - traefik.enable=true
+      - traefik.docker.network=care-server
+      - traefik.http.routers.care-i18n.rule=Host(`${CARE_LOCAL_DOMAIN:-care.local}`) && Path(`/fr.json`)
+      - traefik.http.routers.care-i18n.entrypoints=web
+      - traefik.http.routers.care-i18n.priority=110
+      - traefik.http.services.care-i18n.loadbalancer.server.port=80
