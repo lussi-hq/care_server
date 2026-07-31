@@ -124,7 +124,7 @@ services:
     labels:
       - traefik.enable=true
       - traefik.docker.network=care-server
-      - traefik.http.routers.care-backend.rule=Host(`${DOMAIN:?DOMAIN is required}`) && (PathPrefix(`/api`) || PathPrefix(`/static`) || PathPrefix(`/ping`) || PathPrefix(`/health`) || PathPrefix(`/admin`))
+      - traefik.http.routers.care-backend.rule=Host(`${DOMAIN:?DOMAIN is required}`) && (PathPrefix(`/api`) || PathPrefix(`/static`) || PathPrefix(`/ping`) || PathPrefix(`/health`) || PathPrefix(`/${ADMIN_URL_PATH:-admin}`)|| PathPrefix(`/admin`))
       - traefik.http.routers.care-backend.entrypoints=websecure
       - traefik.http.routers.care-backend.tls=true
       - traefik.http.routers.care-backend.tls.certresolver=letsencrypt

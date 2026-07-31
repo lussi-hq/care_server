@@ -34,7 +34,7 @@ services:
     labels: !override
       - traefik.enable=true
       - traefik.docker.network=care-server
-      - traefik.http.routers.care-backend.rule=Host(`${CARE_LOCAL_DOMAIN:-care.local}`) && (PathPrefix(`/api`) || PathPrefix(`/static`) || PathPrefix(`/ping`) || PathPrefix(`/health`) || PathPrefix(`/admin`))
+      - traefik.http.routers.care-backend.rule=Host(`${CARE_LOCAL_DOMAIN:-care.local}`) && (PathPrefix(`/api`) || PathPrefix(`/static`) || PathPrefix(`/ping`) || PathPrefix(`/health`) || PathPrefix(`/${ADMIN_URL_PATH:-admin}`) || PathPrefix(`/admin`))
       - traefik.http.routers.care-backend.entrypoints=web
       - traefik.http.routers.care-backend.priority=100
       - traefik.http.services.care-backend.loadbalancer.server.port=9000
