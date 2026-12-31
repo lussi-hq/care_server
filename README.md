@@ -2,6 +2,13 @@
 
 Standalone Docker deployment of CARE for a VPS, with Traefik as the reverse proxy and HTTPS termination.
 
+## Guide en français
+
+Le [guide de déploiement et des parcours CARE](docs/guide-care-fr.md) est
+également disponible en [PDF](docs/guide-care-fr.pdf). Il indique les étapes
+de laboratoire et de pharmacie qui restent à valider dans l'installation de
+démonstration.
+
 ## Architecture
 
 The stack contains PostgreSQL, Redis, MinIO, the Django backend, Celery worker/beat, the frontend, Traefik, and a backup sidecar. Only Traefik ports `80` and `443` are published. Internal services communicate over the `care-server` Docker network.
