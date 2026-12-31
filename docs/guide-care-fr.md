@@ -56,7 +56,6 @@ la demande restent à valider avant d'être enseignés comme opérationnels.
 - [5. Pharmacie et stock](#pharmacie-stock)
     - [Facturation et règlement](#facturation-reglement)
     - [Autres accès de délivrance et limites](#delivrance-limites)
-- [6. Générer le PDF](#generer-pdf)
 
 <div class="saut-de-page"></div>
 
@@ -1049,18 +1048,3 @@ Le premier ajout de lot et l'ouverture de la facturation ont échoué en HTTP :
 un navigateur isolé configuré pour traiter cette origine de développement
 comme sécurisée. Ce réglage ne sécurise pas la connexion HTTP ; utiliser HTTPS
 pour un déploiement réel et retester sans adaptation du navigateur.
-
-<a id="generer-pdf"></a>
-
-## 6. Générer le PDF
-
-Le Markdown est la source du PDF. Installer Python 3, le module Python
-`Markdown` et Google Chrome ou Chromium, puis exécuter :
-
-```sh
-scripts/generer-guide.sh
-```
-
-Pour utiliser un autre exécutable de navigateur, définir `CHROME_BIN`.
-Relire le PDF généré et vérifier que chaque capture citée s'y affiche après
-toute modification du guide.

@@ -9,6 +9,25 @@ Le [guide de déploiement et des parcours CARE](docs/guide-care-fr.md) est
 de laboratoire et de pharmacie qui restent à valider dans l'installation de
 démonstration.
 
+### Régénérer le PDF
+
+Le fichier Markdown est la source du PDF. Installer Python 3, le module Python
+`Markdown` et Google Chrome ou Chromium, puis exécuter depuis la racine du dépôt :
+
+```sh
+scripts/generer-guide.sh
+```
+
+Le script utilise `google-chrome` par défaut. Pour utiliser un autre exécutable,
+définir `CHROME_BIN`, par exemple :
+
+```sh
+CHROME_BIN=chromium scripts/generer-guide.sh
+```
+
+Après chaque modification, relire le PDF généré et vérifier les captures,
+les liens du sommaire et la pagination.
+
 ## Architecture
 
 The stack contains PostgreSQL, Redis, MinIO, the Django backend, Celery worker/beat, the frontend, Traefik, and a backup sidecar. Only Traefik ports `80` and `443` are published. Internal services communicate over the `care-server` Docker network.
