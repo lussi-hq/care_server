@@ -6,6 +6,16 @@ This README is the Markdown deployment and workflow guide; an equivalent
 [PDF](CARE-server-guide.pdf) is provided for offline use. Follow Installation,
 Operations, Initial administration, then the three scenarios in order.
 
+### CARE sign-in page
+
+The screenshot below was captured from the locally running CARE frontend using
+the configured `develop` refs. It shows the public sign-in page, not clinical
+or patient data. This screenshot run did not start MinIO because the configured
+Docker Hub image was unavailable and this environment could not pull it from
+Quay; it is illustrative of the frontend, not a fully operational deployment.
+
+![CARE sign-in page running locally](docs/assets/care-login.png)
+
 ## Architecture
 
 The stack contains PostgreSQL, Redis, MinIO, the Django backend, Celery worker/beat, the frontend, Traefik, and a backup sidecar. Only Traefik ports `80` and `443` are published. Internal services communicate over the `care-server` Docker network.
